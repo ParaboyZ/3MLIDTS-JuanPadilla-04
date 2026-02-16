@@ -13,60 +13,65 @@ namespace _3MLIDTS_JuanPadilla_04
 
         private void btnGuardar_Click(object sender, EventArgs e)
         {
-            string nombre = txtNombre.Text;
-            string apellidos = txtApellidos.Text;
-            string edad = txtEdad.Text;
-            string estatura = txtEstatura.Text;
-            string telefono = txtTelefono.Text;
-            string genero = "";
-
-            if (rbHombre.Checked)
+            // 1. Validación de campos (Modo IA)
+            if (string.IsNullOrWhiteSpace(txtNombre.Text) ||
+                string.IsNullOrWhiteSpace(txtApellidos.Text) ||
+                string.IsNullOrWhiteSpace(txtEdad.Text) ||
+                (!rbHombre.Checked && !rbMujer.Checked))
             {
-                genero = "Masculino";
-            }
-            else if (rbMujer.Checked)
-            {
-                genero = "Femenino";
+                MessageBox.Show("¡Juan, faltan datos! La IA requiere todos los campos para el registro.",
+                    "Error de Validación", MessageBoxButtons.OK, MessageBoxIcon.Warning);
+                return;
             }
 
-            string datos = $"Nombre: {nombre}\r\n" +
-                           $"Apellido: {apellidos}\r\n" +
-                           $"Edad: {edad}\r\n" +
-                           $"Estatura: {estatura}\r\n" +
-                           $"Telefono: {telefono}\r\n" +
-                           $"Genero: {genero}";
+            // 2. Preparación de datos
+            string genero = rbHombre.Checked ? "Masculino" : "Femenino";
+            string fechaRegistro = DateTime.Now.ToString("dd/MM/yyyy HH:mm:ss");
 
-            string escritorio = Environment.GetFolderPath(Environment.SpecialFolder.Desktop);
-            string rutaArchivo = Path.Combine(escritorio, "3MLIDTS-JuanPadilla-04.txt");
+            string datosParaArchivo = $"--- REGISTRO DATACODE IA ---\n" +
+                                      $"Fecha: {fechaRegistro}\n" +
+                                      $"Nombre: {txtNombre.Text}\n" +
+                                      $"Apellidos: {txtApellidos.Text}\n" +
+                                      $"Edad: {txtEdad.Text}\n" +
+                                      $"Estatura: {txtEstatura.Text}\n" +
+                                      $"Teléfono: {txtTelefono.Text}\n" +
+                                      $"Género: {genero}\n" +
+                                      "-----------------------------\n";
+
+            // 3. Ruta dinámica al Escritorio
+            string rutaEscritorio = Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.Desktop), "Registro_IA_Csharp.txt");
 
             try
             {
-                using (StreamWriter escritor = new StreamWriter(rutaArchivo, true))
-                {
-                    escritor.WriteLine("-----------------------------");
-                    escritor.WriteLine(datos);
-                }
+                // Usamos File.AppendAllText para que se añada al final sin borrar lo anterior
+                File.AppendAllText(rutaEscritorio, datosParaArchivo);
 
-                MessageBox.Show("Datos Guardados Correctamente Juan:\r\n" + datos,
-                    "Información - Actividad 04", MessageBoxButtons.OK, MessageBoxIcon.Information);
+                MessageBox.Show($"¡Datos guardados correctamente, Juan!\nArchivo creado en el escritorio.",
+                    "Sincronización Exitosa", MessageBoxButtons.OK, MessageBoxIcon.Information);
+
+                // Limpiamos después de guardar exitosamente
+                btnBorrar_Click(null, null);
             }
             catch (Exception ex)
             {
-                MessageBox.Show("Error al guardar el archivo: " + ex.Message, "Error", MessageBoxButtons.OK, MessageBoxIcon.Error);
+                MessageBox.Show($"Ocurrió un error al guardar: {ex.Message}", "Error de Sistema", MessageBoxButtons.OK, MessageBoxIcon.Error);
             }
         }
 
         private void btnBorrar_Click(object sender, EventArgs e)
         {
+            // Limpiamos todos los campos de texto
             txtNombre.Clear();
             txtApellidos.Clear();
             txtEdad.Clear();
             txtEstatura.Clear();
             txtTelefono.Clear();
 
+            // Desmarcamos los RadioButtons
             rbHombre.Checked = false;
             rbMujer.Checked = false;
 
+            // Regresamos el foco al primer campo
             txtNombre.Focus();
         }
     }
