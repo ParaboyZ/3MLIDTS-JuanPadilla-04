@@ -1,5 +1,6 @@
 ﻿using System;
 using System.IO;
+using System.Linq;
 using System.Windows.Forms;
 
 namespace _3MLIDTS_JuanPadilla_04
@@ -13,7 +14,6 @@ namespace _3MLIDTS_JuanPadilla_04
 
         private void btnGuardar_Click(object sender, EventArgs e)
         {
-            // 1. Validación de campos (Modo IA)
             if (string.IsNullOrWhiteSpace(txtNombre.Text) ||
                 string.IsNullOrWhiteSpace(txtApellidos.Text) ||
                 string.IsNullOrWhiteSpace(txtEdad.Text) ||
@@ -24,7 +24,39 @@ namespace _3MLIDTS_JuanPadilla_04
                 return;
             }
 
-            // 2. Preparación de datos
+
+            // Validacion que Nombre y Apellidos NO contengan números
+            if (txtNombre.Text.Any(char.IsDigit) || txtApellidos.Text.Any(char.IsDigit))
+            {
+                MessageBox.Show("El nombre y los apellidos solo deben contener letras.",
+                    "Error de Formato", MessageBoxButtons.OK, MessageBoxIcon.Error);
+                return;
+            }
+
+            // Validacion que Edad sea un número entero
+            if (!int.TryParse(txtEdad.Text, out _))
+            {
+                MessageBox.Show("La edad debe ser un número entero válido.",
+                    "Error de Formato", MessageBoxButtons.OK, MessageBoxIcon.Error);
+                return;
+            }
+
+            // Validacion que Teléfono sea numérico
+            if (!long.TryParse(txtTelefono.Text, out _))
+            {
+                MessageBox.Show("El teléfono debe contener solo números.",
+                    "Error de Formato", MessageBoxButtons.OK, MessageBoxIcon.Error);
+                return;
+            }
+
+            // Validacion Estatura (Permite decimales)
+            if (!double.TryParse(txtEstatura.Text, out _))
+            {
+                MessageBox.Show("La estatura debe ser un número (ej: 1.75).",
+                    "Error de Formato", MessageBoxButtons.OK, MessageBoxIcon.Error);
+                return;
+            }
+
             string genero = rbHombre.Checked ? "Masculino" : "Femenino";
             string fechaRegistro = DateTime.Now.ToString("dd/MM/yyyy HH:mm:ss");
 
@@ -38,18 +70,15 @@ namespace _3MLIDTS_JuanPadilla_04
                                       $"Género: {genero}\n" +
                                       "-----------------------------\n";
 
-            // 3. Ruta dinámica al Escritorio
             string rutaEscritorio = Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.Desktop), "Registro_IA_Csharp.txt");
 
             try
             {
-                // Usamos File.AppendAllText para que se añada al final sin borrar lo anterior
                 File.AppendAllText(rutaEscritorio, datosParaArchivo);
 
                 MessageBox.Show($"¡Datos guardados correctamente, Juan!\nArchivo creado en el escritorio.",
                     "Sincronización Exitosa", MessageBoxButtons.OK, MessageBoxIcon.Information);
 
-                // Limpiamos después de guardar exitosamente
                 btnBorrar_Click(null, null);
             }
             catch (Exception ex)
@@ -60,18 +89,13 @@ namespace _3MLIDTS_JuanPadilla_04
 
         private void btnBorrar_Click(object sender, EventArgs e)
         {
-            // Limpiamos todos los campos de texto
             txtNombre.Clear();
             txtApellidos.Clear();
             txtEdad.Clear();
             txtEstatura.Clear();
             txtTelefono.Clear();
-
-            // Desmarcamos los RadioButtons
             rbHombre.Checked = false;
             rbMujer.Checked = false;
-
-            // Regresamos el foco al primer campo
             txtNombre.Focus();
         }
     }
